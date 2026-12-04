@@ -1,0 +1,7 @@
+# Finance Lab frontend contributors
+
+Use a single trusted sprint handoff and a single same-repository PR against `main`. React, the component gallery, TypeScript, Material 3 tokens, translations and frontend tests belong at the repository root. Start new product work only after the active GitHub Actions selector claims the issue. The [sprint policy](https://github.com/finance-lab-project/finance-lab/issues/243) and [repository cutover](https://github.com/finance-lab-project/backend/issues/5) identify current ownership.
+
+For the first foundations handoff, use the [accepted category card and desktop/phone references](https://github.com/finance-lab-project/finance-lab/issues/208) and the [pinned synthetic grocery example](fixtures/groceries-2027-03.json). The fixture distinguishes missing incoming carryover from an explicit zero. Product acceptance requires the locked package tests and build, the specified RU/EN viewport evidence and the exact reviewed SHA. The initial workflow checks the transferred fixture before there is an application package.
+
+Codex implementations receive GitHub Copilot code review. Recheck the current head, actual independent review, open threads and genuine protected `Build and tests / verify` before an expected-SHA merge. Preserve agent co-authorship and record the actual merge and verification in the sprint receipt. Use included subscriptions, synthetic examples and read-only CI.
