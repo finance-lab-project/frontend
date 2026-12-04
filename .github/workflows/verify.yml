@@ -1,0 +1,45 @@
+name: Build and tests
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify the accepted March grocery fixture
+        run: |
+          jq -e '
+            .period == "2027-03" and .category == "groceries" and .currency == "RUB" and
+            .planned == "18000.00" and .spent == "16500.00" and
+            (.cases | length) == 2 and
+            any(.cases[]; . == {"incomingCarryover":null,"monthlyRemainder":"1500.00","availableToSpend":null}) and
+            any(.cases[]; . == {"incomingCarryover":"0.00","monthlyRemainder":"1500.00","availableToSpend":"1500.00"})
+          ' fixtures/groceries-2027-03.json
+      - name: Check the package boundary
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f package.json || -f package-lock.json ]] || git ls-files -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.css' '*.html' | grep -q .; then
+            test -f package.json
+            test -f package-lock.json
+          fi
+      - uses: actions/setup-node@v6
+        if: hashFiles('package.json') != ''
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Test and build the frontend package
+        if: hashFiles('package.json') != ''
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm run build
