@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {readMonth, type MonthSummary} from './budget';
+import {readMonth, type BudgetView} from './budget';
 import './style.css';
 
 const copy = {
@@ -10,10 +10,12 @@ const copy = {
 
 function Budget() {
   const params = new URLSearchParams(location.search);
-  const [lang, setLang] = useState<'en'|'ru'>(params.get('lang') === 'en' ? 'en' : 'ru');
+  const initial = params.get('lang');
+  const [choice, setLang] = useState<'en'|'ru'|null>(initial === 'en' || initial === 'ru' ? initial : null);
   const [month, setMonth] = useState(params.get('month'));
-  const [data, setData] = useState<MonthSummary | null>(null);
+  const [data, setData] = useState<BudgetView | null>(null);
   const [failed, setFailed] = useState(false);
+  const lang = choice ?? data?.language ?? 'ru';
   const labels = copy[lang];
   useEffect(() => {
     let current = true;
@@ -26,10 +28,10 @@ function Budget() {
   useEffect(() => {
     document.documentElement.lang = lang;
     const url = new URL(location.href);
-    url.searchParams.set('lang', lang);
+    if (choice) url.searchParams.set('lang', choice);
     if (month) url.searchParams.set('month', month);
     history.replaceState(null, '', url);
-  }, [lang, month]);
+  }, [lang, choice, month]);
 
   const formatter = new Intl.NumberFormat(lang, {style: 'currency', currency: 'RUB', maximumFractionDigits: 2});
   // Intl accepts a decimal string without losing precision, including amounts above 2^53.
@@ -44,7 +46,12 @@ function Budget() {
       <section aria-labelledby="income-label"><h2 id="income-label">{labels.income}</h2>
         <p className="amount" data-testid="actual-income">{!data.incomeRecorded ? labels.missing :
           data.actualIncome === null ? labels.rate : format(data.actualIncome)}</p>
-        <a href={'/months/' + data.period + '?edit=true&lang=' + lang}>{labels.edit}</a>
+        <form action="/language" method="post">
+          <input type="hidden" name="_csrf" value={data.csrf}/>
+          <input type="hidden" name="language" value={lang}/>
+          <input type="hidden" name="screen" value={'/months/' + data.period + '?edit=true'}/>
+          <button type="submit">{labels.edit}</button>
+        </form>
       </section>}
   </>;
 }
