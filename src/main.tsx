@@ -13,15 +13,16 @@ function Budget() {
   const initial = params.get('lang');
   const [choice, setLang] = useState<'en'|'ru'|null>(initial === 'en' || initial === 'ru' ? initial : null);
   const [month, setMonth] = useState(params.get('month'));
+  const [accountLanguage, setAccountLanguage] = useState<'en'|'ru'>('ru');
   const [data, setData] = useState<BudgetView | null>(null);
   const [failed, setFailed] = useState(false);
-  const lang = choice ?? data?.language ?? 'ru';
+  const lang = choice ?? accountLanguage;
   const labels = copy[lang];
   useEffect(() => {
     let current = true;
     setFailed(false);
     setData(null);
-    readMonth(month).then(value => { if (current) setData(value); })
+    readMonth(month).then(value => { if (current) { setAccountLanguage(value.language); setData(value); } })
       .catch(() => { if (current) setFailed(true); });
     return () => { current = false; };
   }, [month]);
