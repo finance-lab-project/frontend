@@ -1,0 +1,21 @@
+.workspace { font-family: var(--fl-semantic-font); }
+.workspace header,.workspace nav,.workspace .actions {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.workspace nav { justify-content:flex-start;margin-block:1rem; }
+.workspace button,.workspace input,.workspace select {font:inherit}
+.workspace button,.workspace select {min-height:var(--fl-semantic-touch);padding:.4rem .8rem;border:1px solid var(--fl-semantic-outline);border-radius:.6rem;color:var(--fl-semantic-on-surface);background:var(--fl-semantic-surface)}
+.workspace button:disabled {opacity:.55}
+.workspace button:focus-visible,.workspace input:focus-visible {outline:3px solid var(--fl-semantic-focus);outline-offset:2px}
+.workspace button[aria-current="page"] {font-weight:700;background:var(--fl-semantic-active);color:var(--fl-semantic-on-active)}
+.workspace fieldset,.workspace .summary-card {margin-block:1rem;border:1px solid var(--fl-semantic-outline);padding:var(--fl-semantic-panel-space);border-radius:.75rem}
+.workspace fieldset label {display:inline-flex;align-items:center;gap:.4rem;margin-inline-end:1.5rem;min-height:var(--fl-semantic-touch)}
+.workspace .panel-setting {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin-block:.5rem}
+.workspace .panel-setting label {flex:1 1 10rem}
+.workspace .table-wrap { overflow-x:auto; }
+.workspace table {border-collapse:collapse;width:100%}
+.workspace th,.workspace td {padding:.4rem;text-align:start;border-bottom:1px solid var(--fl-semantic-outline)}
+.workspace caption {text-align:start;font-weight:600}
+.workspace [data-density="compact"] .summary-card {padding:var(--fl-semantic-compact-space)}
+.workspace h1,.workspace h2 {line-height:1.2}
+.workspace button { transition: background-color var(--fl-semantic-motion) ease; }
+@media (prefers-reduced-motion: reduce) { .workspace button { transition: none; } }
+.workspace .direction {font-size:var(--fl-semantic-icon-size);line-height:1;margin-inline-end:.25rem}

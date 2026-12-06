@@ -32,6 +32,6 @@ export default defineConfig(({mode}) => ({
     proxy:Object.fromEntries(['/api','/login','/language','/months'].map(path => [path, process.env.BUDGET_API_ORIGIN!]))
   } : undefined,
   build: mode === 'examples'
-    ? {outDir:'dist-examples', rollupOptions:{input:{foundations:'foundations.html'}}}
+    ? {outDir:'dist-examples', rollupOptions:{input:{foundations:'foundations.html',settings:'settings.html'}}}
     : {outDir:'dist', rollupOptions:{input:{budget:'index.html'}}}
 }));
