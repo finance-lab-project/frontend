@@ -4,3 +4,4 @@ src/generated/
 artifacts/
 dist-examples/
 storybook-static/
+public-gallery/
