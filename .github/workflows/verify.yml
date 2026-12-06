@@ -41,5 +41,11 @@ jobs:
         if: hashFiles('package.json') != ''
         run: |
           npm ci --no-audit --no-fund
-          npm test
+          CHROME_BIN="$(command -v google-chrome)" npm test
           npm run build
+      - name: Save desktop and mobile component evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: budget-foundations
+          path: artifacts/foundations/
+          if-no-files-found: error

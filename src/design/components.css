@@ -1,0 +1,7 @@
+@import '../generated/tokens.css';
+
+.language-selector { display: inline-flex; background: var(--fl-component-selector-surface); color: var(--fl-component-selector-text); border: 1px solid var(--fl-component-selector-outline); border-radius: var(--fl-component-selector-radius); }
+.language-selector button { font: inherit; min-width: var(--fl-component-selector-height); min-height: var(--fl-component-selector-height); border: 0; padding: .25rem .7rem; color: inherit; background: transparent; border-radius: var(--fl-component-selector-radius); cursor: pointer; }
+.language-selector button[aria-pressed="true"] { background: var(--fl-component-selector-selected); color: var(--fl-component-selector-selected-text); font-weight: 700; }
+.language-selector button:focus-visible { outline: 2px solid var(--fl-component-selector-focus); outline-offset: -4px; }
+.money-amount { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

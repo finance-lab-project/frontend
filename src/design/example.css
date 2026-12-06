@@ -1,0 +1,10 @@
+:root { font: 100%/1.5 system-ui, sans-serif; background: var(--fl-component-money-surface); color: var(--fl-component-money-text); }
+body { margin: 0; } main { max-width: 72rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+header { display: flex; align-items: center; justify-content: space-between; }
+h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); } h2 { font-size: 1.125rem; }
+.example-case { padding: 1rem 0; border-top: 1px solid var(--fl-semantic-outline); }
+.example-case dl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; }
+.example-case dt { font-size: .875rem; } .example-case dd { margin: 0; }
+.example-case dl > :last-child { font-weight: 700; }
+.example-case dl > :last-child dd { font-size: 1.25rem; }
+@media (max-width: 44rem) { .example-case dl { grid-template-columns: 1fr; } }
