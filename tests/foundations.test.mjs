@@ -17,7 +17,7 @@ test('language control, amounts and grocery cases at both viewport sizes', async
     await page.goto(root + 'foundations.html');
     for (const language of ['ru','en']) {
       const ru = language === 'ru';
-      const selector = page.getByRole('button',{name:ru ? 'Русский' : 'English',exact:true});
+      const selector = page.getByRole('button',{name:ru ? 'RU · Русский' : 'EN · English',exact:true});
       await selector.focus();
       await selector.press('Space');
       await page.getByRole('heading',{name:ru ? 'Бюджет за март 2027' : 'March 2027 budget'}).waitFor();

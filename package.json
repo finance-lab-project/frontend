@@ -4,14 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "tsc --noEmit && node --test tests/tokens.test.mjs tests/foundations.test.mjs",
+    "test": "tsc --noEmit && node --test tests/*.test.mjs",
     "build": "vite build --base=/budget-app/",
     "tokens": "node scripts/tokens.mjs",
     "pretest": "npm run tokens",
     "prebuild": "npm run tokens",
     "predev": "npm run tokens",
     "dev": "vite --base=/budget-app/",
-    "build:examples": "npm run tokens && vite build --mode examples --base=./"
+    "build:examples": "npm run tokens && vite build --mode examples --base=./",
+    "storybook": "npm run tokens && storybook dev -p 6006",
+    "build:storybook": "npm run tokens && storybook build",
+    "dev:mock": "npm run tokens && vite --mode mock --base=/budget-app/ --open /budget-app/index.html?month=2027-03"
   },
   "dependencies": {
     "react": "19.3.0",
@@ -22,6 +25,9 @@
     "@types/react-dom": "19.3.0",
     "typescript": "6.0.3",
     "vite": "8.3.0",
-    "playwright-core": "1.56.1"
+    "playwright-core": "1.56.1",
+    "@storybook/react-vite": "11.0.2",
+    "axe-core": "4.14.1",
+    "storybook": "11.0.2"
   }
 }

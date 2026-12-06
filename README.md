@@ -9,3 +9,11 @@ Use Node 24, then run `npm ci`, `npm test` and `npm run build`. The typed client
 Run `npm ci`, `npm test` and `npm run build` with Node 24 and Chrome. Set `CHROME_BIN` if Chrome lives outside its default installation. For a frontend-only demo, run `npm run dev` and open `/budget-app/foundations.html` on the displayed host. The signed-in income screen uses the same language selector and money component as the grocery example.
 
 DTCG tokens in [design/tokens.json](design/tokens.json) generate CSS custom properties and TypeScript values on each build. The accepted March grocery fixture supplies both the unknown and recorded-zero carryover cases. CI captures English and Russian desktop and mobile layouts as the `budget-foundations` artifact.
+
+## Category gallery and API
+
+`npm run storybook` opens the reusable Budget stories on port 6006. Use `npm run dev:mock` for the read-only March fixture. To develop against the real backend, set `BUDGET_API_ORIGIN` to its URL before starting `npm run dev`. The Vite dev server proxies the signed-in session and edits to that origin. The [public design index](https://finance-lab-project.github.io/frontend/) links the accepted decision, exact source revision, gallery and actual product releases. `npm run build:storybook` and `npm run build:examples` generate separate public-ready previews. The production JAR receives only `dist/`.
+
+The signed-in category screen uses [the Budget API contract](https://github.com/finance-lab-project/backend/blob/cd6dbb9727436c74d354fc1510be54169bb921df/contracts/openapi/budget-categories.yml). The API supplies each amount as a decimal string or null. The frontend preserves the owner-defined category name and renders unknown values in Russian and English. The [approved visual decision](https://github.com/finance-lab-project/finance-lab/issues/208) and [original preview](https://github.com/finance-lab-project/finance-lab/pull/231) document the baseline.
+
+[Browser and visual acceptance](design/acceptance.md) describes the baselines and how to review intentional changes.

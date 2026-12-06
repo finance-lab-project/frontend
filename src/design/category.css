@@ -1,0 +1,10 @@
+.category-card { color: var(--fl-component-money-text); background: var(--fl-component-money-surface); padding: 1rem; border: 1px solid var(--fl-semantic-outline); border-radius: 1rem; margin-block: 1rem; overflow-wrap: anywhere; }
+.category-card h2 { font-size: 1.125rem; margin: 0; }
+.category-card dl { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 1rem; }
+.category-card dt { font-size: .875rem; }
+.category-card dd { margin: 0; font-size: 1rem; }
+.category-card [data-field="available"] { font-weight: 700; }
+.category-card [data-field="available"] dd { font-size: 1.25rem; }
+@media (max-width: 63.99rem) { .category-card dl { grid-template-columns: 1fr; } }
+.category-card[data-density="compact"] { padding: .625rem .75rem; }
+.category-card[data-density="compact"] dl { gap: .5rem; margin-block: .5rem; }
