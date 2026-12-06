@@ -5,4 +5,4 @@
 .category-card dd { margin: 0; font-size: 1rem; }
 .category-card [data-field="available"] { font-weight: 700; }
 .category-card [data-field="available"] dd { font-size: 1.25rem; }
-@media (max-width: 44rem) { .category-card dl { grid-template-columns: 1fr; } }
+@media (max-width: 63.99rem) { .category-card dl { grid-template-columns: 1fr; } }

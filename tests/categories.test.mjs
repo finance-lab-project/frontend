@@ -17,15 +17,15 @@ test('the monthly page renders real API contract states with accessible desktop 
   await mkdir('artifacts/categories',{recursive:true});
   for (const [width,height] of [[390,844],[1440,900]]) {
     for (const language of ['en','ru']) {
-      const page = await browser.newPage({viewport:{width,height}});
+      const page = await browser.newPage({viewport:{width,height},locale:language === 'ru' ? 'ru-RU' : 'en-US',colorScheme:'light',reducedMotion:'reduce'});
       await page.route('**/api/v1/budget/income*', route => route.fulfill({headers:{'Content-Type':'application/json','X-CSRF-TOKEN':'synthetic'},json:{period:'2027-03',currency:'RUB',incomeRecorded:true,actualIncome:'50000.00'}}));
       let shouldFail = true;
       await page.route('**/api/v1/budget/categories*', route => {
         if (shouldFail) return route.fulfill({status:503});
-        const row = {code:'grocery',name:'Groceries',planned:'18000.00',spent:'16500.00',monthlyRemainder:'1500.00'};
+        const row = {code:'grocery',name:language === 'ru' ? 'Продукты' : 'Groceries',planned:'18000.00',spent:'16500.00',monthlyRemainder:'1500.00'};
         return route.fulfill({json:{period:'2027-03',currency:'RUB',categories:[
           {...row,incomingCarryover:null,available:null},
-          {...row,code:'grocery-zero',name:'Groceries (recorded zero)',incomingCarryover:'0.00',available:'1500.00'}
+          {...row,code:'grocery-zero',name:language === 'ru' ? 'Продукты (нулевой перенос)' : 'Groceries (recorded zero)',incomingCarryover:'0.00',available:'1500.00'}
         ]}});
       });
       await page.goto(root + language);
@@ -45,7 +45,7 @@ test('the monthly page renders real API contract states with accessible desktop 
         return page.evaluate(() => {
           const card = document.querySelector('.category-card'), fields = [...card.querySelectorAll('dl > div')];
           const bounds = fields.map(el => el.getBoundingClientRect());
-          const responsive = innerWidth <= 704 ? bounds.every((r,i) => i === 0 || r.top >= bounds[i-1].bottom) : bounds.every(r => r.top === bounds[0].top);
+          const responsive = innerWidth < 1024 ? bounds.every((r,i) => i === 0 || r.top >= bounds[i-1].bottom) : bounds.every(r => r.top === bounds[0].top);
           const strong = getComputedStyle(card.querySelector('[data-field="available"] dd'));
           const standard = getComputedStyle(card.querySelector('[data-field="monthlyRemainder"] dd'));
           return responsive && document.documentElement.scrollWidth <= innerWidth && parseFloat(strong.fontSize) > parseFloat(standard.fontSize);
