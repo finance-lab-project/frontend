@@ -43,6 +43,9 @@ jobs:
           npm ci --no-audit --no-fund
           CHROME_BIN="$(command -v google-chrome)" npm test
           npm run build
+          test ! -e dist/foundations.html
+          npm run build:examples
+          test -f dist-examples/foundations.html
       - name: Save desktop and mobile component evidence
         uses: actions/upload-artifact@v4
         with:

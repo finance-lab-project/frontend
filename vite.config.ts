@@ -1,4 +1,7 @@
 import {defineConfig} from 'vite';
-export default defineConfig({
-  build: {rollupOptions: {input: {budget: 'index.html', foundations: 'foundations.html'}}}
-});
+
+export default defineConfig(({mode}) => ({
+  build: mode === 'examples'
+    ? {outDir:'dist-examples', rollupOptions:{input:{foundations:'foundations.html'}}}
+    : {outDir:'dist', rollupOptions:{input:{budget:'index.html'}}}
+}));

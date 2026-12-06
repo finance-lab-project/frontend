@@ -10,7 +10,8 @@
     "pretest": "npm run tokens",
     "prebuild": "npm run tokens",
     "predev": "npm run tokens",
-    "dev": "vite --base=/budget-app/"
+    "dev": "vite --base=/budget-app/",
+    "build:examples": "npm run tokens && vite build --mode examples --base=./"
   },
   "dependencies": {
     "react": "19.3.0",
