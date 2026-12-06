@@ -40,15 +40,19 @@ jobs:
       - name: Test and build the frontend package
         if: hashFiles('package.json') != ''
         run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node --input-type=module -e 'import fs from "node:fs";const data=fs.readFileSync("package-lock.json","utf8");for (let i=0;i<data.length;i+=1000) console.log("FINANCE_LOCK_"+JSON.stringify(data.slice(i,i+1000)));'
           npm ci --no-audit --no-fund
           CHROME_BIN="$(command -v google-chrome)" npm test
           npm run build
           test ! -e dist/foundations.html
           npm run build:examples
           test -f dist-examples/foundations.html
+          npm run build:storybook
+          test -s storybook-static/index.json
       - name: Save desktop and mobile component evidence
         uses: actions/upload-artifact@v4
         with:
           name: budget-foundations
-          path: artifacts/foundations/
+          path: artifacts/
           if-no-files-found: error

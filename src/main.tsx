@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import {readMonth, type BudgetView} from './budget';
 import './style.css';
 import {LanguageSelector} from './design/LanguageSelector';
+import {CategoryOverview} from './CategoryOverview';
 import {MoneyAmount} from './design/MoneyAmount';
 
 const copy = {
@@ -52,6 +53,7 @@ function Budget() {
           <button type="submit">{labels.edit}</button>
         </form>
       </section>}
+    {data && <CategoryOverview key={data.period} period={data.period} language={lang}/>}
   </>;
 }
 createRoot(document.getElementById('root')!).render(<Budget/>);
