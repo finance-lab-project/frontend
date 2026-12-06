@@ -1,24 +1,39 @@
 import {useEffect,useState} from 'react';
 import {AppShell, DataTable, SummaryCard, FieldGroup, Feedback} from './primitives';
-import {defaults, loadPreferences, storageKey, type Panel, type Preferences} from './preferences';
+import {defaults, loadPreferences, loadLanguage, languageStorageKey, storageKey, type Panel, type Preferences} from './preferences';
 import {CategoryCard} from './CategoryCard';
 import {groceryCases} from './fixtures';
 import {MoneyAmount} from './MoneyAmount';
 import {LanguageSelector, type Language} from './LanguageSelector';
 
 const copy = {
-  en:{budget:'Budget',settings:'Settings',workspace:'Budget workspace',example:'Synthetic profile · March 2027',scope:'Preview preferences are saved in this browser for the synthetic profile.',language:'Language',appearance:'Appearance',comfortable:'Comfortable',compact:'Compact',panels:'Optional panels',always:'Category balances and validation messages are always visible.',up:'Move up',down:'Move down',save:'Save preferences',undo:'Undo edits',reset:'Restore defaults',dirty:'Unsaved changes',leave:'Save or undo your edits before leaving Settings.',saved:'Preferences saved',failed:'Could not save preferences. Your edits are still available.',spending:'Spending history',savings:'Savings target',activity:'Recent activity',period:'Month',amount:'Spent',activityText:'March grocery spending recorded.',target:'April target',profile:'Profile',preview:'Preview settings'},
-  ru:{budget:'Бюджет',settings:'Настройки',workspace:'Рабочее пространство бюджета',example:'Учебный профиль · Март 2027',scope:'Настройки этого учебного профиля сохраняются в этом браузере.',language:'Язык',appearance:'Оформление',comfortable:'Обычная',compact:'Компактная',panels:'Дополнительные панели',always:'Балансы категорий и сообщения проверки всегда видимы.',up:'Выше',down:'Ниже',save:'Сохранить настройки',undo:'Отменить правки',reset:'Вернуть по умолчанию',dirty:'Несохранённые изменения',leave:'Перед выходом сохраните или отмените изменения.',saved:'Настройки сохранены',failed:'Не удалось сохранить настройки. Правки доступны.',spending:'История расходов',savings:'Цель сбережений',activity:'Недавние действия',period:'Месяц',amount:'Потрачено',activityText:'Записаны расходы за март на продукты.',target:'Цель на апрель',profile:'Профиль',preview:'Предпросмотр настроек'}
+  en:{budget:'Budget',settings:'Settings',workspace:'Budget workspace',example:'Synthetic profile · March 2027',scope:'Preview preferences are saved in this browser for the synthetic profile.',language:'Language',appearance:'Appearance',comfortable:'Comfortable',compact:'Compact',panels:'Optional panels',always:'Category balances and validation messages are always visible.',up:'Move up',down:'Move down',save:'Save preferences',undo:'Undo edits',reset:'Restore defaults',dirty:'Unsaved changes',leave:'Save or undo your edits before leaving Settings.',saved:'Preferences saved',failed:'Could not save preferences. Your edits are still available.',spending:'Spending history',savings:'Savings target',activity:'Recent activity',period:'Month',amount:'Spent',activityText:'March grocery spending recorded.',target:'April target',profile:'Profile',preview:'Preview settings',languageScope:'Language changes apply immediately in this browser.',languageFailed:'Language changed for this preview. This browser could not save it.'},
+  ru:{budget:'Бюджет',settings:'Настройки',workspace:'Рабочее пространство бюджета',example:'Учебный профиль · Март 2027',scope:'Настройки этого учебного профиля сохраняются в этом браузере.',language:'Язык',appearance:'Оформление',comfortable:'Обычная',compact:'Компактная',panels:'Дополнительные панели',always:'Балансы категорий и сообщения проверки всегда видимы.',up:'Выше',down:'Ниже',save:'Сохранить настройки',undo:'Отменить правки',reset:'Вернуть по умолчанию',dirty:'Несохранённые изменения',leave:'Перед выходом сохраните или отмените изменения.',saved:'Настройки сохранены',failed:'Не удалось сохранить настройки. Правки доступны.',spending:'История расходов',savings:'Цель сбережений',activity:'Недавние действия',period:'Месяц',amount:'Потрачено',activityText:'Записаны расходы за март на продукты.',target:'Цель на апрель',profile:'Профиль',preview:'Предпросмотр настроек',languageScope:'Язык меняется сразу и сохраняется в этом браузере.',languageFailed:'Язык предпросмотра изменён. Браузеру не удалось сохранить выбор.'}
 };
 
-export function WorkspaceExample({initialLanguage='en'}: {initialLanguage?:Language}) {
-  const [language,setLanguage] = useState<Language>(initialLanguage);
+export function WorkspaceExample({initialLanguage}: {initialLanguage?:Language}) {
+  const [language,setLanguage] = useState<Language>(() => initialLanguage ?? loadLanguage());
+  const [languageFailed,setLanguageFailed] = useState(false);
   const [view,setView] = useState<'budget'|'settings'>('budget');
   const [saved,setSaved] = useState(loadPreferences);
   const [draft,setDraft] = useState(saved);
   const [feedback,setFeedback] = useState<'saved'|'failed'|'leave'|null>(null);
   const t = copy[language], dirty = JSON.stringify(saved)!==JSON.stringify(draft);
   useEffect(()=>{document.documentElement.lang=language;},[language]);
+  function selectLanguage(next:Language) {
+    setLanguage(next);
+    try {
+      localStorage.setItem(languageStorageKey,next);
+      setLanguageFailed(false);
+    } catch {setLanguageFailed(true);}
+    if (location.pathname.endsWith('/settings.html')) {
+      const url = new URL(location.href);
+      if (url.searchParams.has('lang')) {
+        url.searchParams.set('lang',next);
+        history.replaceState(null,'',url);
+      }
+    }
+  }
   function change(next:Preferences) {setDraft(next);setFeedback(null);}
   function move(panel:Panel,offset:-1|1) {
     const order=[...draft.order],at=order.indexOf(panel),dest=at+offset;
@@ -38,8 +53,9 @@ export function WorkspaceExample({initialLanguage='en'}: {initialLanguage?:Langu
       case 'activity': return <p>{t.activityText}</p>;
     }
   }
-  return <div lang={language}><AppShell language={language} onLanguage={setLanguage} showLanguage={view!=='settings'} nav={
+  return <div lang={language}><AppShell language={language} onLanguage={selectLanguage} showLanguage={view!=='settings'} nav={
     <>{(['budget','settings'] as const).map(tab=><button type="button" key={tab} aria-current={view===tab?'page':undefined} onClick={()=>{if(tab==='budget' && dirty) setFeedback('leave'); else setView(tab);}}>{t[tab]}</button>)}</>}>
+    {languageFailed && <Feedback urgent>{t.languageFailed}</Feedback>}
     <h1>{view === 'budget' ? t.budget : t.settings}</h1>
     {view === 'budget' ? <div data-density={saved.density}>
       <p>{t.example}</p>
@@ -47,7 +63,7 @@ export function WorkspaceExample({initialLanguage='en'}: {initialLanguage?:Langu
       {saved.order.filter(panel=>!saved.hidden.includes(panel)).map(panel=><SummaryCard title={t[panel]} key={panel}>{optionalPanel(panel)}</SummaryCard>)}
     </div> : <>
       <SummaryCard title={t.profile}><p>{t.example}</p><p>{t.scope}</p></SummaryCard>
-      <FieldGroup label={t.language}><LanguageSelector language={language} onChange={setLanguage}/></FieldGroup>
+      <FieldGroup label={t.language}><LanguageSelector language={language} onChange={selectLanguage}/><p>{t.languageScope}</p></FieldGroup>
       <FieldGroup label={t.appearance}>{(['comfortable','compact'] as const).map(density=>
         <label key={density}><input type="radio" name="workspace-density" value={density} checked={draft.density===density}
           onChange={()=>change({...draft,density})}/>{t[density]}</label>)}</FieldGroup>

@@ -21,3 +21,8 @@ export function loadPreferences(): Preferences {
   try { return readPreferences(JSON.parse(localStorage.getItem(storageKey) ?? 'null')); }
   catch { return defaults(); }
 }
+export const languageStorageKey = 'finance-lab:synthetic-budget:language:v1';
+export function loadLanguage(): 'ru'|'en' {
+  try {return localStorage.getItem(languageStorageKey) === 'ru' ? 'ru' : 'en';}
+  catch {return 'en';}
+}

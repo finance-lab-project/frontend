@@ -26,6 +26,7 @@ test('synthetic workspace preferences are keyboard accessible, reversible and st
     await page.getByRole('radio',{name:ru?'Компактная':'Compact'}).check();
     await button((ru?'Выше':'Move up')+' · '+activity).focus();
     await page.keyboard.press('Enter');
+    await button((ru?'Выше':'Move up')+' · '+activity).press('Enter');
     await page.getByRole('checkbox',{name:savings}).uncheck();
     await budget.click();
     await page.getByRole('status').filter({hasText:ru?'сохраните':'Save or undo'}).waitFor();
@@ -42,15 +43,25 @@ test('synthetic workspace preferences are keyboard accessible, reversible and st
     assert.equal(await page.locator('.category-card').getAttribute('data-density'),'compact');
     assert.ok(await page.locator('.category-card').evaluate(el=>el.getBoundingClientRect().height)<comfortableHeight);
     assert.equal(await page.getByRole('heading',{name:savings,exact:true}).count(),0);
+    assert.deepEqual(await page.locator('.summary-card h2').allTextContents(),[activity,ru?'История расходов':'Spending history']);
     await page.reload();await page.locator('.category-card').waitFor();
     assert.equal(await page.locator('.category-card').getAttribute('data-density'),'compact');
     assert.equal(await page.getByRole('heading',{name:savings,exact:true}).count(),0);
+    assert.deepEqual(await page.locator('.summary-card h2').allTextContents(),[activity,ru?'История расходов':'Spending history']);
     await settings.click();await button(ru?'Вернуть по умолчанию':'Restore defaults').click();
     await undo.click();assert.equal(await page.getByRole('radio',{name:ru?'Компактная':'Compact'}).isChecked(),true);
     await button(ru?'Вернуть по умолчанию':'Restore defaults').click();await save.click();
     await budget.click();assert.equal(await page.locator('.category-card').getAttribute('data-density'),'comfortable');
     await page.close();
   }
+  const languagePage=await browser.newPage();
+  await languagePage.goto(url);
+  await languagePage.getByRole('button',{name:'Settings',exact:true}).click();
+  await languagePage.getByRole('button',{name:'RU · Русский',exact:true}).click();
+  assert.equal(await languagePage.getByRole('button',{name:'Сохранить настройки',exact:true}).isDisabled(),true);
+  await languagePage.reload();
+  await languagePage.getByRole('button',{name:'Настройки',exact:true}).waitFor();
+  await languagePage.close();
   const page=await browser.newPage();
   await page.addInitScript(()=>{Storage.prototype.setItem=function(){throw new Error('storage unavailable');};});
   await page.goto(url);
