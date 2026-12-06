@@ -28,6 +28,9 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),true);
     await page.getByRole('link',{name:'Open the Budget example'}).click();
     await page.getByRole('heading',{name:'March 2027 budget'}).waitFor();
+    await page.goto(baseUrl + 'preview/settings.html?lang=ru');
+    await page.getByRole('button',{name:'Настройки',exact:true}).click();
+    await page.getByRole('radio',{name:'Компактная'}).waitFor();
     await page.goto(baseUrl + 'storybook/iframe.html?id=budget-monthly-category--recorded-zero&viewMode=story');
     await page.getByRole('heading',{name:'Groceries'}).waitFor();
     await page.getByRole('button',{name:'Русский'}).click();

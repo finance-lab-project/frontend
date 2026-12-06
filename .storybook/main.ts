@@ -9,6 +9,7 @@ const config: StorybookConfig = {
     if (options?.input && typeof options.input === 'object' && !Array.isArray(options.input)) {
       delete options.input.budget;
       delete options.input.foundations;
+      delete options.input.settings;
     }
     return config;
   }

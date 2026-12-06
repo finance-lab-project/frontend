@@ -17,3 +17,7 @@ DTCG tokens in [design/tokens.json](design/tokens.json) generate CSS custom prop
 The signed-in category screen uses [the Budget API contract](https://github.com/finance-lab-project/backend/blob/cd6dbb9727436c74d354fc1510be54169bb921df/contracts/openapi/budget-categories.yml). The API supplies each amount as a decimal string or null. The frontend preserves the owner-defined category name and renders unknown values in Russian and English. The [approved visual decision](https://github.com/finance-lab-project/finance-lab/issues/208) and [original preview](https://github.com/finance-lab-project/finance-lab/pull/231) document the baseline.
 
 [Browser and visual acceptance](design/acceptance.md) describes the baselines and how to review intentional changes.
+
+## Workspace preference prototype
+
+The [public Settings prototype](https://finance-lab-project.github.io/frontend/preview/settings.html) demonstrates reusable shell, summary card, table, form group, status and workspace controls in both languages. The [UX handbook](https://finance-lab-project.github.io/docs/design/) records design principles. Edit [design/tokens.json](design/tokens.json) for semantic colors, text, density, motion, icon and touch sizes. [The preference schema](src/design/preferences.ts) supports these optional panels and defaults to comfortable spacing. Compact keeps 44-pixel control targets. Required financial context is always visible. This synthetic profile uses versioned browser-local storage. Production account preferences and cross-device synchronization require an account API.

@@ -28,6 +28,10 @@ export function compile(source) {
       out = '#' + value.components.map(c => Math.round(c * 255).toString(16).padStart(2, '0')).join('');
     } else if (entry.$type === 'dimension' && value.unit === 'px' && Number.isFinite(value.value)) {
       out = value.value + 'px';
+    } else if (entry.$type === 'fontFamily' && Array.isArray(value) && value.length && value.every(f => typeof f === 'string' && /^[a-zA-Z][a-zA-Z0-9-]*$/.test(f))) {
+      out = value.join(', ');
+    } else if (entry.$type === 'duration' && value.unit === 'ms' && Number.isFinite(value.value) && value.value >= 0) {
+      out = value.value + 'ms';
     } else throw new Error('Unsupported value: ' + key);
     values[key] = out;
     return out;

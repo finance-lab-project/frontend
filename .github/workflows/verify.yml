@@ -44,8 +44,10 @@ jobs:
           CHROME_BIN="$(command -v google-chrome)" npm test
           npm run build
           test ! -e dist/foundations.html
+          test ! -e dist/settings.html
           npm run build:examples
           test -f dist-examples/foundations.html
+          test -f dist-examples/settings.html
           npm run build:storybook
           test -s storybook-static/index.json
           node scripts/publish-gallery.mjs
@@ -78,3 +80,21 @@ jobs:
       - name: Deploy the verified main revision
         id: deployment
         uses: actions/deploy-pages@v4
+  public-readback:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify anonymous public URLs and exact deployed source revision
+        run: CHROME_BIN="$(command -v google-chrome)" node scripts/check-published-gallery.mjs
