@@ -4,7 +4,12 @@ const config: StorybookConfig = {
   stories: ['../stories/**/*.stories.tsx'],
   async viteFinal(config) {
     // Storybook owns its iframe and manager entry points.
-    if (config.build?.rollupOptions) delete config.build.rollupOptions.input;
+    // Drop only our application entries; leave Storybook's generated iframe in place.
+    const options = config.build?.rollupOptions;
+    if (options?.input && typeof options.input === 'object' && !Array.isArray(options.input)) {
+      delete options.input.budget;
+      delete options.input.foundations;
+    }
     return config;
   }
 };

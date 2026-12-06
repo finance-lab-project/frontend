@@ -40,18 +40,19 @@ function Budget() {
   return <>
     <header><span>Finance Lab</span><LanguageSelector language={lang} onChange={setLang}/></header>
     <h1>{labels.title}</h1>
+    {import.meta.env.MODE === 'mock' && <p role="note">{lang === 'ru' ? 'Демонстрационные данные' : 'Synthetic data'}</p>}
     <label>{labels.month}<input type="month" value={month ?? data?.period ?? ''}
       onChange={event => { if (event.target.value) setMonth(event.target.value); }}/></label>
     {!data ? <p role="status">{failed ? labels.error : labels.loading}</p> :
       <section aria-labelledby="income-label"><h2 id="income-label">{labels.income}</h2>
         <p className="amount" data-testid="actual-income"><MoneyAmount language={lang} currency={data.currency} amount={data.incomeRecorded ? data.actualIncome : null}
           missingLabel={data.incomeRecorded ? labels.rate : labels.missing}/></p>
-        <form action="/language" method="post">
+        {import.meta.env.MODE !== 'mock' && <form action="/language" method="post">
           <input type="hidden" name="_csrf" value={data.csrf}/>
           <input type="hidden" name="language" value={lang}/>
           <input type="hidden" name="screen" value={'/months/' + data.period + '?edit=true'}/>
           <button type="submit">{labels.edit}</button>
-        </form>
+        </form>}
       </section>}
     {data && <CategoryOverview key={data.period} period={data.period} language={lang}/>}
   </>;

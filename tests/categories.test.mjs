@@ -29,8 +29,10 @@ test('the monthly page renders real API contract states with accessible desktop 
         ]}});
       });
       await page.goto(root + language);
+      const retry = page.getByRole('button',{name:language === 'en' ? 'Retry' : 'Повторить'});
+      await retry.waitFor();
       shouldFail = false;
-      await page.getByRole('button',{name:language === 'en' ? 'Retry' : 'Повторить'}).click();
+      await retry.click();
       const cards = page.locator('.category-card');
       await cards.nth(1).waitFor();
       const fmt = new Intl.NumberFormat(language,{style:'currency',currency:'RUB'});

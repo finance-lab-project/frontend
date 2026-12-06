@@ -14,7 +14,7 @@
     "build:examples": "npm run tokens && vite build --mode examples --base=./",
     "storybook": "npm run tokens && storybook dev -p 6006",
     "build:storybook": "npm run tokens && storybook build",
-    "dev:mock": "npm run tokens && vite --base=/budget-app/ --open /budget-app/foundations.html"
+    "dev:mock": "npm run tokens && vite --mode mock --base=/budget-app/ --open /budget-app/index.html?month=2027-03"
   },
   "dependencies": {
     "react": "19.3.0",
