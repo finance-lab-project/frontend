@@ -2,6 +2,8 @@ import {useEffect, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {readMonth, type BudgetView} from './budget';
 import './style.css';
+import {LanguageSelector} from './design/LanguageSelector';
+import {MoneyAmount} from './design/MoneyAmount';
 
 const copy = {
   en: {title: 'Monthly budget', income: 'Actual income', edit: 'Edit month', missing: 'No income recorded', rate: 'Exchange rate unavailable', loading: 'Loading…', error: 'Could not load this month', month: 'Month'},
@@ -34,19 +36,15 @@ function Budget() {
     history.replaceState(null, '', url);
   }, [lang, choice, month]);
 
-  const formatter = new Intl.NumberFormat(lang, {style: 'currency', currency: 'RUB', maximumFractionDigits: 2});
-  // Intl accepts a decimal string without losing precision, including amounts above 2^53.
-  const format = formatter.format as (amount: number | bigint | string) => string;
   return <>
-    <header><span>Finance Lab</span><button type="button" lang={lang === 'ru' ? 'en' : 'ru'}
-      onClick={() => setLang(lang === 'ru' ? 'en' : 'ru')}>{lang === 'ru' ? 'English' : 'Русский'}</button></header>
+    <header><span>Finance Lab</span><LanguageSelector language={lang} onChange={setLang}/></header>
     <h1>{labels.title}</h1>
     <label>{labels.month}<input type="month" value={month ?? data?.period ?? ''}
       onChange={event => { if (event.target.value) setMonth(event.target.value); }}/></label>
     {!data ? <p role="status">{failed ? labels.error : labels.loading}</p> :
       <section aria-labelledby="income-label"><h2 id="income-label">{labels.income}</h2>
-        <p className="amount" data-testid="actual-income">{!data.incomeRecorded ? labels.missing :
-          data.actualIncome === null ? labels.rate : format(data.actualIncome)}</p>
+        <p className="amount" data-testid="actual-income"><MoneyAmount language={lang} currency={data.currency} amount={data.incomeRecorded ? data.actualIncome : null}
+          missingLabel={data.incomeRecorded ? labels.rate : labels.missing}/></p>
         <form action="/language" method="post">
           <input type="hidden" name="_csrf" value={data.csrf}/>
           <input type="hidden" name="language" value={lang}/>
