@@ -10,10 +10,10 @@ const copy = {
 };
 const fields = ['planned','spent','monthlyRemainder','incomingCarryover','available'] as const;
 
-export function CategoryCard({row,language}: {row: Category; language: Language}) {
+export function CategoryCard({row,language,density='comfortable'}: {row: Category; language: Language; density?:'comfortable'|'compact'}) {
   const heading = useId();
   const t = copy[language];
-  return <section className="category-card" aria-labelledby={heading}>
+  return <section className="category-card" data-density={density} aria-labelledby={heading}>
     <h2 id={heading}>{row.name}</h2>
     <dl>{fields.map(key => <div key={key} data-field={key}>
       <dt>{t[key]}</dt><dd><MoneyAmount amount={row[key]} currency="RUB" language={language}/></dd>

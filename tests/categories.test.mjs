@@ -5,6 +5,7 @@ import {chromium} from 'playwright-core';
 import {createServer} from 'vite';
 import {createRequire} from 'node:module';
 const require = createRequire(import.meta.url);
+import {compareBaseline} from './visual-baseline.mjs';
 const axe = require.resolve('axe-core/axe.min.js');
 
 test('the monthly page renders real API contract states with accessible desktop and phone layouts', async t => {
@@ -58,7 +59,16 @@ test('the monthly page renders real API contract states with accessible desktop 
       await page.addScriptTag({path:axe});
       const issues = await page.evaluate(async () => (await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})).violations.map(v=>v.id));
       assert.deepEqual(issues,[]);
-      await page.screenshot({path:'artifacts/categories/' + language + '-' + width + '.png',fullPage:true});
+      const name = language + '-' + width;
+      const actual = await page.screenshot({path:'artifacts/categories/' + name + '.png',fullPage:true,animations:'disabled'});
+      const comparison = await compareBaseline(page,actual,name);
+      assert.equal(comparison.pass,true,JSON.stringify(comparison));
+      if (language === 'en' && width === 390) {
+        const defect = await page.addStyleTag({content:'.category-card {background: black;}'});
+        const broken = await page.screenshot({fullPage:true});
+        assert.equal((await compareBaseline(page,broken,name)).pass,false,'visual comparison must reject a changed surface');
+        await defect.evaluate(el => el.remove());
+      }
       await page.close();
     }
   }
