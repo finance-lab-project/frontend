@@ -4,6 +4,12 @@ The monthly income view reads the signed-in owner's Budget API. Switch between R
 
 Use Node 24, then run `npm ci`, `npm test` and `npm run build`. The typed client lives in `src/budget.ts`. The existing March groceries fixture belongs to the category-card design and is independent of the income flow.
 
+## Contributing
+
+Search [product issues](https://github.com/finance-lab-project/product/issues) before [opening a request](https://github.com/finance-lab-project/product/issues/new?template=work.yml&labels=component%3Afrontend). Describe one outcome and list all affected components. Use the [private reporting form](https://github.com/finance-lab-project/finance-lab/security/advisories/new) for sensitive reports.
+
+Open a draft PR against `main` with `Refs finance-lab-project/product#N` and your verification results. Keep that issue open until the full outcome is accepted. See the [product review and merge rules](https://github.com/finance-lab-project/product#product-backlog).
+
 ## Shared Budget components
 
 Run `npm ci`, `npm test` and `npm run build` with Node 24 and Chrome. Set `CHROME_BIN` if Chrome lives outside its default installation. For a frontend-only demo, run `npm run dev` and open `/budget-app/foundations.html` on the displayed host. The signed-in income screen uses the same language selector and money component as the grocery example.
