@@ -102,6 +102,8 @@ function App() {
     // A popstate arrives after the URL changes. Restore it while a form asks about unsaved edits.
     let confirmed = false;
     function back(event:PopStateEvent) {
+      // Forward can restore the visible entry while a previous Back request is still in flight.
+      pending.current?.abort();
       if (event.state?.position == null) {
         // A native in-page anchor adds a history entry of its own.
         history.replaceState({position:++position.current}, '');

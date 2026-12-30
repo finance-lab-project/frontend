@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
 import {createServer} from 'vite';
 
-test('Budget uses the selected period, server history target and language without replacing the React header', async t => {
+async function openBudget(t) {
   const server = await createServer({
     base:'/budget-app/', server:{host:'127.0.0.1',port:0}, logLevel:'error',
     plugins:[{name:'history-page', configureServer(vite) {
@@ -35,6 +35,12 @@ test('Budget uses the selected period, server history target and language withou
   await page.route('**/language', route => route.fulfill({status:303,headers:{Location:'/history/2026-12'}}));
   await page.route('**/budget.css', route => route.fulfill({contentType:'text/css',body:''}));
   await page.goto(url);
+  await page.getByTestId('actual-income').waitFor();
+  return page;
+}
+
+test('Budget uses the selected period, server history target and language without replacing the React header', async t => {
+  const page = await openBudget(t);
   const links = page.locator('.budget-sections a');
   await links.first().waitFor();
   assert.deepEqual(await links.evaluateAll(items => items.map(a => a.pathname)),
@@ -61,4 +67,27 @@ test('Budget uses the selected period, server history target and language withou
   await page.getByTestId('actual-income').waitFor();
   assert.equal(await page.locator('input[type=month]').inputValue(),'2026-12');
   assert.ok(await header.evaluate(el => el === document.querySelector('header')));
+});
+
+test('Forward keeps FIRE when Back to Investments is still loading', async t => {
+  const page = await openBudget(t);
+  for (const section of ['investments','fire']) {
+    await page.route('**/' + section, route => route.fulfill({contentType:'text/html',body:`
+      <html lang="ru"><div id="screen" data-page="${section}" data-investments="/investments">
+        <main>${section}</main></div></html>`}));
+    await page.locator(`nav a[href^="/${section}"]`).click();
+    await page.locator(`#screen[data-page="${section}"]`).waitFor();
+  }
+  const fire = page.url();
+  const delayed = Promise.withResolvers();
+  await page.route('**/investments', route => delayed.resolve(route), {times:1});
+  await page.goBack();
+  const route = await delayed.promise;
+  const cancelled = page.waitForEvent('requestfailed', req => req === route.request());
+  await page.goForward();
+  await route.fallback();
+  await Promise.race([cancelled, page.locator('#screen[data-page="investments"]').waitFor()]);
+  assert.equal(page.url(),fire);
+  assert.equal(await page.locator('main').innerText(),'fire');
+  assert.equal(await page.locator('nav [aria-current=page]').innerText(),'FIRE');
 });
