@@ -1,17 +1,13 @@
-/* Only replace the fallback controls once the shared shell has rendered. */
-.server-navigation:not(:empty) ~ .app-bar .brand,
-.server-navigation:not(:empty) ~ .app-bar .language-picker,
-.server-navigation:not(:empty) ~ .layout > aside { display: none; }
-.server-navigation:not(:empty) ~ .layout { grid-template-columns: minmax(0, 1fr); align-content: start; }
-
-.server-navigation .navigation,
-.server-navigation:not(:empty) ~ .app-bar {
+#screen > .actions {
   box-sizing: content-box;
   max-width: 68rem;
   margin-inline: auto;
   padding-inline: 1.25rem;
-  background: transparent;
+  justify-content: flex-end;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
 }
-.server-navigation .navigation { padding-block: 1.25rem 0; }
-.server-navigation .navigation header { padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
-.server-navigation:not(:empty) ~ .app-bar { justify-content: flex-end; min-height: 44px; }
+@media (prefers-reduced-motion: no-preference) {
+  #screen > main, #root > main { animation: screen-in 140ms ease-out; }
+  @keyframes screen-in { from { opacity: .7; } }
+}

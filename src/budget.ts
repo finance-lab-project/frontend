@@ -11,10 +11,10 @@ export interface BudgetView extends MonthSummary {
   language: 'ru' | 'en';
 }
 
-export async function readMonth(month: string | null): Promise<BudgetView> {
+export async function readMonth(month: string | null, signal?:AbortSignal): Promise<BudgetView> {
   const query = month ? '?' + new URLSearchParams({month}) : '';
   const result = await fetch('/api/v1/budget/income' + query, {
-    headers: {Accept: 'application/json'}, credentials: 'same-origin', cache: 'no-store'
+    signal, headers: {Accept: 'application/json'}, credentials: 'same-origin', cache: 'no-store'
   });
   if (result.redirected && new URL(result.url).pathname === '/login') {
     window.location.assign('/login');

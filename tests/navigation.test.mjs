@@ -3,8 +3,19 @@ import assert from 'node:assert/strict';
 import {chromium} from 'playwright-core';
 import {createServer} from 'vite';
 
-test('Budget uses the selected period, server history target and language when leaving React', async t => {
-  const server = await createServer({base:'/budget-app/', server:{host:'127.0.0.1',port:0}, logLevel:'error'});
+test('Budget uses the selected period, server history target and language without replacing the React header', async t => {
+  const server = await createServer({
+    base:'/budget-app/', server:{host:'127.0.0.1',port:0}, logLevel:'error',
+    plugins:[{name:'history-page', configureServer(vite) {
+      vite.middlewares.use('/history/2026-12', (_req, res) => {
+        res.setHeader('Content-Type','text/html');
+        res.end(`
+          <html lang="en"><title>History</title>
+          <div id="screen" data-page="history" data-month="/" data-year="/years/2026"
+               data-history="/history/2026-12" data-investments="/investments"><main>December 2026</main></div></html>`);
+      });
+    }}]
+  });
   await server.listen();
   t.after(() => server.close());
   const browser = await chromium.launch(process.env.CHROME_BIN ? {executablePath:process.env.CHROME_BIN} : {channel:'chrome'});
@@ -21,7 +32,8 @@ test('Budget uses the selected period, server history target and language when l
   await page.route('**/api/v1/budget/categories*', route => route.fulfill({
     json:{period:new URL(route.request().url()).searchParams.get('month'), currency:'RUB', categories:[]}
   }));
-  await page.route('**/language', route => route.fulfill({status:204}));
+  await page.route('**/language', route => route.fulfill({status:303,headers:{Location:'/history/2026-12'}}));
+  await page.route('**/budget.css', route => route.fulfill({contentType:'text/css',body:''}));
   await page.goto(url);
   const links = page.locator('.budget-sections a');
   await links.first().waitFor();
@@ -37,7 +49,16 @@ test('Budget uses the selected period, server history target and language when l
   assert.equal(await page.locator('nav [aria-current=page]').innerText(),'Month');
   assert.deepEqual(await links.evaluateAll(items => items.map(a => a.pathname)),
     ['/months/2026-12','/years/2026','/settings','/history/2026-12']);
+  const header = await page.locator('header').elementHandle();
   const request = page.waitForRequest('**/language');
   await page.getByRole('link',{name:'Enter past months'}).press('Enter');
   assert.deepEqual((await request).postDataJSON(), {_csrf:'synthetic',language:'en',screen:'/history/2026-12'});
+  await page.waitForURL('**/history/2026-12');
+  assert.equal(await page.locator('main').innerText(),'December 2026');
+  assert.equal(await page.locator('nav [aria-current=page]').innerText(),'Enter past months');
+  assert.ok(await header.evaluate(el => el === document.querySelector('header')));
+  await page.goBack();
+  await page.getByTestId('actual-income').waitFor();
+  assert.equal(await page.locator('input[type=month]').inputValue(),'2026-12');
+  assert.ok(await header.evaluate(el => el === document.querySelector('header')));
 });

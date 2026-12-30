@@ -25,7 +25,7 @@ export function Navigation({language, onLanguage, peers, budget, current, onNavi
   onLanguage:(language:Language) => void;
   peers:Record<Module,string>;
   budget?:Record<Section,string>;
-  current:Exclude<Destination,'budget'>;
+  current?:Exclude<Destination,'budget'>;
   onNavigate?:(event:MouseEvent<HTMLAnchorElement>, destination:Destination) => void;
   children?:ReactNode;
 }) {
