@@ -69,6 +69,26 @@ test('Budget uses the selected period, server history target and language withou
   assert.ok(await header.evaluate(el => el === document.querySelector('header')));
 });
 
+test('a pending month keeps the latest language selection in the view and URL', async t => {
+  const page = await openBudget(t);
+  for (const [month, language] of [['2026-12','en'], ['2026-11','ru']]) {
+    const delayed = Promise.withResolvers();
+    await page.route('**/api/v1/budget/income*', route => delayed.resolve(route), {times:1});
+    await page.locator('input[type=month]').fill(month);
+    const route = await delayed.promise;
+    await page.locator(`button[lang="${language}"]`).click();
+    assert.equal(await page.locator('html').getAttribute('lang'),language);
+    await route.fallback();
+
+    await page.locator(`a[href="/months/${month}"]`).waitFor();
+    const params = new URL(page.url()).searchParams;
+    assert.equal(params.get('month'),month);
+    assert.equal(params.get('lang'),language);
+    assert.equal(await page.locator('html').getAttribute('lang'),language);
+    assert.equal(await page.locator('button[aria-pressed=true]').getAttribute('lang'),language);
+  }
+});
+
 test('Forward keeps FIRE when Back to Investments is still loading', async t => {
   const page = await openBudget(t);
   for (const section of ['investments','fire']) {

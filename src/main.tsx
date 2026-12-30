@@ -49,6 +49,11 @@ function App() {
       if (target.pathname === monthlyApp) {
         const income = await readMonth(target.searchParams.get('month'), request.signal);
         if (request.signal.aborted) return;
+        // The language switch updates the current URL while the next month is loading.
+        if (data && replace) {
+          const selected = new URLSearchParams(location.search).get('lang');
+          if (selected === 'en' || selected === 'ru') target.searchParams.set('lang', selected);
+        }
         const styles = document.querySelector<HTMLLinkElement>('link[href="/budget.css"]');
         if (styles) styles.media = 'not all';
         unmountScreen();
