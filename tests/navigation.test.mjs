@@ -1,0 +1,43 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright-core';
+import {createServer} from 'vite';
+
+test('Budget uses the selected period, server history target and language when leaving React', async t => {
+  const server = await createServer({base:'/budget-app/', server:{host:'127.0.0.1',port:0}, logLevel:'error'});
+  await server.listen();
+  t.after(() => server.close());
+  const browser = await chromium.launch(process.env.CHROME_BIN ? {executablePath:process.env.CHROME_BIN} : {channel:'chrome'});
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  const url = 'http://127.0.0.1:' + server.httpServer.address().port + '/budget-app/index.html';
+  await page.route('**/api/v1/budget/income*', route => {
+    const period = new URL(route.request().url()).searchParams.get('month') ?? '2027-03';
+    return route.fulfill({
+      headers:{'X-CSRF-TOKEN':'synthetic', 'Content-Language':'ru', 'X-Budget-History-Period':period === '2027-03' ? '2027-02' : period},
+      json:{period,currency:'RUB',incomeRecorded:false,actualIncome:null}
+    });
+  });
+  await page.route('**/api/v1/budget/categories*', route => route.fulfill({
+    json:{period:new URL(route.request().url()).searchParams.get('month'), currency:'RUB', categories:[]}
+  }));
+  await page.route('**/language', route => route.fulfill({status:204}));
+  await page.goto(url);
+  const links = page.locator('.budget-sections a');
+  await links.first().waitFor();
+  assert.deepEqual(await links.evaluateAll(items => items.map(a => a.pathname)),
+    ['/months/2027-03','/years/2027','/settings','/history/2027-02']);
+  await page.locator('input[type=month]').fill('2026-12');
+  await page.locator('a[href="/history/2026-12"]').waitFor();
+  await page.getByRole('button',{name:'EN · English'}).click();
+  await page.reload();
+  await links.first().waitFor();
+  assert.equal(await page.locator('html').getAttribute('lang'),'en');
+  assert.equal(await page.locator('nav [aria-current=location]').innerText(),'Budget');
+  assert.equal(await page.locator('nav [aria-current=page]').innerText(),'Month');
+  assert.deepEqual(await links.evaluateAll(items => items.map(a => a.pathname)),
+    ['/months/2026-12','/years/2026','/settings','/history/2026-12']);
+  const request = page.waitForRequest('**/language');
+  await page.getByRole('link',{name:'Enter past months'}).press('Enter');
+  assert.deepEqual((await request).postDataJSON(), {_csrf:'synthetic',language:'en',screen:'/history/2026-12'});
+});

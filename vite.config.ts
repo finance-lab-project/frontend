@@ -33,5 +33,5 @@ export default defineConfig(({mode}) => ({
   } : undefined,
   build: mode === 'examples'
     ? {outDir:'dist-examples', rollupOptions:{input:{foundations:'foundations.html',settings:'settings.html'}}}
-    : {outDir:'dist', rollupOptions:{input:{budget:'index.html'}}}
+    : {outDir:'dist', rollupOptions:{input:{budget:'index.html', navigation:'navigation.html'}}}
 }));

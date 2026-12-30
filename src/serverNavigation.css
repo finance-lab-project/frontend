@@ -1,0 +1,17 @@
+/* Only replace the fallback controls once the shared shell has rendered. */
+.server-navigation:not(:empty) ~ .app-bar .brand,
+.server-navigation:not(:empty) ~ .app-bar .language-picker,
+.server-navigation:not(:empty) ~ .layout > aside { display: none; }
+.server-navigation:not(:empty) ~ .layout { grid-template-columns: minmax(0, 1fr); align-content: start; }
+
+.server-navigation .navigation,
+.server-navigation:not(:empty) ~ .app-bar {
+  box-sizing: content-box;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  background: transparent;
+}
+.server-navigation .navigation { padding-block: 1.25rem 0; }
+.server-navigation .navigation header { padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.server-navigation:not(:empty) ~ .app-bar { justify-content: flex-end; min-height: 44px; }

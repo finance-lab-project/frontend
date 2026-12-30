@@ -8,3 +8,6 @@ section { background: #e9eef8; border-radius: 1rem; margin-block: 1.2rem; paddin
 .amount { font-size: clamp(1.5rem,5vw,2.6rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; margin-block: .6rem 1.4rem; }
 section button { display: inline-block; border-radius: 2rem; background: #315d94; color: white; padding: .7rem 1.25rem; text-decoration: none; }
 @media (prefers-color-scheme: dark) { :root { background: #101317; color: #e1e2e9; } section { background: #202834; } section button { background: #a4c9ff; color: #123258; } }
+#root .navigation { padding: 1.25rem 1.25rem 0; background: transparent; color: inherit; }
+#root main { padding-top: 0; }
+@media (prefers-color-scheme: dark) { #root .navigation { --fl-semantic-focus: #a4c9ff; } #root .budget-sections a[aria-current] { color: inherit; } }
