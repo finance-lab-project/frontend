@@ -31,7 +31,7 @@ function App() {
   });
   const {screen, url, data, language:lang} = view;
   const [failed, setFailed] = useState(false);
-  const pending = useRef<AbortController|null>(null);
+  const pending = useRef<{request:AbortController; target:URL; replace:boolean}|null>(null);
   const position = useRef<number>(history.state?.position ?? 0);
   const labels = copy[lang];
 
@@ -40,9 +40,15 @@ function App() {
     screen?.remove();
   }
 
+  function cancelPending() {
+    pending.current?.request.abort();
+    pending.current = null;
+  }
+
   async function visit(target:URL, replace = false, language?:Language) {
-    pending.current?.abort();
-    const request = pending.current = new AbortController();
+    cancelPending();
+    const request = new AbortController();
+    pending.current = {request, target, replace};
     setFailed(false);
     try {
       let next:View;
@@ -63,8 +69,8 @@ function App() {
         const form = screen?.querySelector<HTMLFormElement>('form[action="/language"]');
         const post = language && form
           ? {language, screen:form.querySelector<HTMLInputElement>('[name=screen]')!.value, _csrf:form.querySelector<HTMLInputElement>('[name=_csrf]')!.value}
-          : data && data.language !== lang
-            ? {language:lang, screen:target.pathname + target.search, _csrf:data.csrf} : undefined;
+          : data && (language || data.language !== lang)
+            ? {language:language ?? lang, screen:target.pathname + target.search, _csrf:data.csrf} : undefined;
         const page = await getScreen(target, request.signal, post);
         if (!page || request.signal.aborted) return;
         unmountScreen();
@@ -72,6 +78,8 @@ function App() {
         next = {url:page.url, screen:page.screen, language:document.documentElement.lang === 'en' ? 'en' : 'ru'};
       }
       document.documentElement.lang = next.language;
+      // A server redirect can resolve to the entry already selected by Back.
+      if (next.url.href === location.href) replace = true;
       position.current = (history.state?.position ?? position.current) + (replace ? 0 : 1);
       const state = {position:position.current};
       if (replace) history.replaceState(state, '', next.url);
@@ -84,6 +92,8 @@ function App() {
         history.go(position.current - history.state.position);
       }
       setFailed(true);
+    } finally {
+      if (pending.current?.request === request) pending.current = null;
     }
   }
 
@@ -93,8 +103,9 @@ function App() {
   }
 
   function open(target:URL, language?:Language) {
-    if (!language && target.href === location.href) {
-      pending.current?.abort();
+    if (!language && target.href === pending.current?.target.href) return;
+    if (!language && target.href === url.href && target.href === location.href) {
+      cancelPending();
       return;
     }
     const go = () => visit(target, Boolean(language), language);
@@ -108,7 +119,7 @@ function App() {
     let confirmed = false;
     function back(event:PopStateEvent) {
       // Forward can restore the visible entry while a previous Back request is still in flight.
-      pending.current?.abort();
+      cancelPending();
       if (event.state?.position == null) {
         // A native in-page anchor adds a history entry of its own.
         history.replaceState({position:++position.current}, '');
@@ -163,11 +174,15 @@ function App() {
   function changeLanguage(language:Language) {
     if (language === lang) return;
     if (screen) return open(new URL(location.href), language);
-    const next = new URL(location.href);
+    const next = new URL(url);
     next.searchParams.set('lang', language);
-    history.replaceState(history.state, '', next);
+    if (location.pathname === monthlyApp) history.replaceState(history.state, '', next);
     document.documentElement.lang = language;
     setView({...view, url:next, language});
+    const loading = pending.current;
+    if (loading && loading.target.pathname !== monthlyApp) {
+      void visit(loading.target, loading.replace, language);
+    }
   }
 
   const period = data?.period;

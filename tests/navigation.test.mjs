@@ -6,7 +6,11 @@ import {createServer} from 'vite';
 async function openBudget(t) {
   const server = await createServer({
     base:'/budget-app/', server:{host:'127.0.0.1',port:0}, logLevel:'error',
-    plugins:[{name:'history-page', configureServer(vite) {
+    plugins:[{name:'server-pages', configureServer(vite) {
+      vite.middlewares.use('/investments', (_req, res) => {
+        res.setHeader('Content-Type','text/html');
+        res.end('<html lang="en"><div id="screen" data-page="investments" data-investments="/investments"><main>Investments</main></div></html>');
+      });
       vite.middlewares.use('/history/2026-12', (_req, res) => {
         res.setHeader('Content-Type','text/html');
         res.end(`
@@ -89,7 +93,25 @@ test('a pending month keeps the latest language selection in the view and URL', 
   }
 });
 
-test('Forward keeps FIRE when Back to Investments is still loading', async t => {
+test('switching language during a server visit keeps both the destination and the new language', async t => {
+  const page = await openBudget(t);
+  const delayed = Promise.withResolvers();
+  await page.route('**/investments', route => delayed.resolve(route), {times:1});
+  await page.route('**/language', route => route.fulfill({status:303,headers:{Location:'/investments'}}));
+  await page.getByRole('link',{name:'Инвестиции'}).click();
+  const route = await delayed.promise;
+  await page.locator('button[lang=en]').click();
+  await route.fulfill({contentType:'text/html',body:`
+    <html lang="ru"><div id="screen" data-page="investments" data-investments="/investments">
+      <main>Инвестиции</main></div></html>`});
+  await page.locator('#screen[data-page=investments]').waitFor();
+  assert.equal(await page.locator('html').getAttribute('lang'),'en');
+  assert.equal(await page.locator('main').innerText(),'Investments');
+  assert.equal(await page.locator('nav [aria-current=page]').innerText(),'Investments');
+  assert.equal(new URL(page.url()).pathname,'/investments');
+});
+
+async function backToPendingInvestments(t) {
   const page = await openBudget(t);
   for (const section of ['investments','fire']) {
     await page.route('**/' + section, route => route.fulfill({contentType:'text/html',body:`
@@ -102,7 +124,24 @@ test('Forward keeps FIRE when Back to Investments is still loading', async t => 
   const delayed = Promise.withResolvers();
   await page.route('**/investments', route => delayed.resolve(route), {times:1});
   await page.goBack();
-  const route = await delayed.promise;
+  return {page, fire, route:await delayed.promise};
+}
+
+test('clicking the pending Back destination keeps Investments and the Forward entry', async t => {
+  const {page,fire,route} = await backToPendingInvestments(t);
+  const investments = page.url();
+  await page.getByRole('link',{name:'Инвестиции'}).click();
+  await route.fallback();
+  await page.locator('#screen[data-page=investments]').waitFor();
+  assert.equal(page.url(),investments);
+  assert.equal(await page.locator('nav [aria-current=page]').innerText(),'Инвестиции');
+  await page.goForward();
+  await page.locator('#screen[data-page=fire]').waitFor();
+  assert.equal(page.url(),fire);
+});
+
+test('Forward keeps FIRE when Back to Investments is still loading', async t => {
+  const {page,fire,route} = await backToPendingInvestments(t);
   const cancelled = page.waitForEvent('requestfailed', req => req === route.request());
   await page.goForward();
   await route.fallback();
