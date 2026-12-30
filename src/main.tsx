@@ -31,7 +31,7 @@ function App() {
   });
   const {screen, url, data, language:lang} = view;
   const [failed, setFailed] = useState(false);
-  const pending = useRef<{request:AbortController; target:URL; replace:boolean}|null>(null);
+  const pending = useRef<{request:AbortController; target:URL; replace:boolean; language?:Language}|null>(null);
   const position = useRef<number>(history.state?.position ?? 0);
   const labels = copy[lang];
 
@@ -48,7 +48,7 @@ function App() {
   async function visit(target:URL, replace = false, language?:Language) {
     cancelPending();
     const request = new AbortController();
-    pending.current = {request, target, replace};
+    pending.current = {request, target, replace, language};
     setFailed(false);
     try {
       let next:View;
@@ -56,7 +56,8 @@ function App() {
         const income = await readMonth(target.searchParams.get('month'), request.signal);
         if (request.signal.aborted) return;
         // The language switch updates the current URL while the next month is loading.
-        if (data && replace) {
+        if (language) target.searchParams.set('lang', language);
+        else if (data && replace) {
           const selected = new URLSearchParams(location.search).get('lang');
           if (selected === 'en' || selected === 'ru') target.searchParams.set('lang', selected);
         }
@@ -67,10 +68,15 @@ function App() {
         next = {url:target, screen:null, data:income, language:appLanguage(target,income.language)};
       } else {
         const form = screen?.querySelector<HTMLFormElement>('form[action="/language"]');
+        // A form belongs to the rendered screen, which may be behind the requested destination.
+        const destination = target.pathname + target.search;
         const post = language && form
-          ? {language, screen:form.querySelector<HTMLInputElement>('[name=screen]')!.value, _csrf:form.querySelector<HTMLInputElement>('[name=_csrf]')!.value}
+          ? {
+              language, screen:target.href === url.href ? form.querySelector<HTMLInputElement>('[name=screen]')!.value : destination,
+              _csrf:form.querySelector<HTMLInputElement>('[name=_csrf]')!.value
+            }
           : data && (language || data.language !== lang)
-            ? {language:language ?? lang, screen:target.pathname + target.search, _csrf:data.csrf} : undefined;
+            ? {language:language ?? lang, screen:destination, _csrf:data.csrf} : undefined;
         const page = await getScreen(target, request.signal, post);
         if (!page || request.signal.aborted) return;
         unmountScreen();
@@ -102,13 +108,13 @@ function App() {
     return screen?.querySelector('main')?.dispatchEvent(event) !== false;
   }
 
-  function open(target:URL, language?:Language) {
+  function open(target:URL, language?:Language, replace = Boolean(language)) {
     if (!language && target.href === pending.current?.target.href) return;
     if (!language && target.href === url.href && target.href === location.href) {
       cancelPending();
       return;
     }
-    const go = () => visit(target, Boolean(language), language);
+    const go = () => visit(target, replace, language);
     if (canLeave(go)) void go();
   }
 
@@ -172,14 +178,14 @@ function App() {
   }, [view]);
 
   function changeLanguage(language:Language) {
-    if (language === lang) return;
-    if (screen) return open(new URL(location.href), language);
+    const loading = pending.current;
+    if (language === (loading?.language ?? lang)) return;
+    if (screen) return open(loading?.target ?? new URL(location.href), language, loading?.replace);
     const next = new URL(url);
     next.searchParams.set('lang', language);
     if (location.pathname === monthlyApp) history.replaceState(history.state, '', next);
     document.documentElement.lang = language;
     setView({...view, url:next, language});
-    const loading = pending.current;
     if (loading && loading.target.pathname !== monthlyApp) {
       void visit(loading.target, loading.replace, language);
     }

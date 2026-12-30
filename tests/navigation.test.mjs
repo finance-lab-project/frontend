@@ -116,6 +116,9 @@ async function backToPendingInvestments(t) {
   for (const section of ['investments','fire']) {
     await page.route('**/' + section, route => route.fulfill({contentType:'text/html',body:`
       <html lang="ru"><div id="screen" data-page="${section}" data-investments="/investments">
+        <form action="/language" hidden>
+          <input name="screen" value="/${section}"><input name="_csrf" value="synthetic">
+        </form>
         <main>${section}</main></div></html>`}));
     await page.locator(`nav a[href^="/${section}"]`).click();
     await page.locator(`#screen[data-page="${section}"]`).waitFor();
@@ -135,6 +138,23 @@ test('clicking the pending Back destination keeps Investments and the Forward en
   await page.locator('#screen[data-page=investments]').waitFor();
   assert.equal(page.url(),investments);
   assert.equal(await page.locator('nav [aria-current=page]').innerText(),'Инвестиции');
+  await page.goForward();
+  await page.locator('#screen[data-page=fire]').waitFor();
+  assert.equal(page.url(),fire);
+});
+
+test('switching language during Back posts the history destination instead of the visible form', async t => {
+  const {page,fire,route} = await backToPendingInvestments(t);
+  const investments = page.url();
+  await page.route('**/language', post => post.fulfill({
+    status:303,headers:{Location:post.request().postDataJSON().screen}
+  }));
+  const request = page.waitForRequest('**/language');
+  await page.locator('button[lang=en]').click();
+  await route.fallback();
+  assert.deepEqual((await request).postDataJSON(),{language:'en',screen:'/investments',_csrf:'synthetic'});
+  await page.locator('html[lang=en] #screen[data-page=investments]').waitFor();
+  assert.equal(page.url(),investments);
   await page.goForward();
   await page.locator('#screen[data-page=fire]').waitFor();
   assert.equal(page.url(),fire);
