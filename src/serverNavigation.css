@@ -1,0 +1,13 @@
+#screen > .actions {
+  box-sizing: content-box;
+  max-width: 68rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  justify-content: flex-end;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #screen > main, #root > main { animation: screen-in 140ms ease-out; }
+  @keyframes screen-in { from { opacity: .7; } }
+}

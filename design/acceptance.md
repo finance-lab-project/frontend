@@ -29,3 +29,9 @@ flowchart TD
 - Keep targets at least 44×44 CSS pixels. On a phone the four Budget links form two rows. “Ввод истории за прошлые месяцы” wraps in full without horizontal scrolling.
 
 The story previews each destination locally. [Product #243](https://github.com/finance-lab-project/product/issues/243) covers real page loads, deep links and reloads in the packaged app. After the package checks above, run `npm run build:examples && npm run build:storybook && node scripts/publish-gallery.mjs && node tests/gallery-build.mjs`. Inspect the synthetic captures in `artifacts/navigation/` alongside the keyboard, touch and axe results. The gallery build writes local files only.
+
+## Packaged navigation
+
+[Product #243](https://github.com/finance-lab-project/product/issues/243) uses the [accepted #63 flow](https://github.com/finance-lab-project/frontend/blob/7c324df8ceab45449f008200730c85ac51d4985e/design/acceptance.md#shared-navigation-proposal). The story and both application entry points render the same [navigation](../src/design/Navigation.tsx). The [monthly test](../tests/navigation.test.mjs) checks the selected period, the server's completed month and the language form. Review the four full-page baselines above for the added navigation and unchanged income and grocery content.
+
+In the integrated product checkout, run `scripts/build` and `BUDGET_EVIDENCE_DIR=build/screens scripts/verify-budget`. Inspect the focus and return captures at both sizes. Also open a completed month directly and reload. Follow the links and use Back and Forward. The same React header stays mounted while the selected content changes. Check a form with unsaved edits before leaving. The packaged HTML contains no sidebar, even before JavaScript loads. A standalone backend without the frontend build uses simple links above its forms. A direct visit to FIRE uses its observation month, while a visit from Budget carries the last Budget route in the URL fragment.

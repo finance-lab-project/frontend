@@ -18,7 +18,9 @@ DTCG tokens in [design/tokens.json](design/tokens.json) generate CSS custom prop
 
 ## Category gallery and API
 
-`npm run storybook` opens the reusable Budget stories on port 6006. Use `npm run dev:mock` for the read-only March fixture. To develop against the real backend, set `BUDGET_API_ORIGIN` to its URL before starting `npm run dev`. The Vite dev server proxies the signed-in session and edits to that origin. The [public design index](https://finance-lab-project.github.io/frontend/) links the accepted decision, exact source revision, gallery and actual product releases. `npm run build:storybook` and `npm run build:examples` generate separate public-ready previews. The production JAR receives only `dist/`.
+`npm run storybook` opens the reusable Budget stories on port 6006. Use `npm run dev:mock` for the read-only March fixture. To develop against the real backend, set `BUDGET_API_ORIGIN` to its URL before starting `npm run dev`. For shared navigation, use a backend packaged with the `navigation-assets.html` template. Sign in at `/login` on the Vite origin and open `/budget-app/index.html`. Vite serves the monthly app and proxies the session, server screens, edits and form assets to the backend.
+
+The [public design index](https://finance-lab-project.github.io/frontend/) links the accepted decision, exact source revision, gallery and actual product releases. `npm run build:storybook` and `npm run build:examples` generate separate public-ready previews. The production JAR receives only `dist/`.
 
 The signed-in category screen uses [the Budget API contract](https://github.com/finance-lab-project/backend/blob/cd6dbb9727436c74d354fc1510be54169bb921df/contracts/openapi/budget-categories.yml). The API supplies each amount as a decimal string or null. The frontend preserves the owner-defined category name and renders unknown values in Russian and English. The [approved visual decision](https://github.com/finance-lab-project/finance-lab/issues/208) and [original preview](https://github.com/finance-lab-project/finance-lab/pull/231) document the baseline.
 

@@ -1,4 +1,4 @@
-.navigation-example {
+.navigation {
   max-width: 68rem;
   margin: auto;
   padding: clamp(1rem, 3vw, 2.5rem);
@@ -6,10 +6,10 @@
   background: var(--fl-semantic-surface);
   line-height: 1.5;
 }
-.navigation-example header > span { font-size: 1.25rem; font-weight: 750; letter-spacing: -.03em; }
-.navigation-example .language-selector button { border: 0; border-radius: var(--fl-component-selector-radius); }
-.navigation-example .workspace nav { gap: var(--fl-semantic-gap); margin-block: 1rem 0; }
-.navigation-example nav a {
+.navigation header > span { font-size: 1.25rem; font-weight: 750; letter-spacing: -.03em; }
+.navigation .language-selector button { border: 0; border-radius: var(--fl-component-selector-radius); }
+.navigation .workspace nav { gap: var(--fl-semantic-gap); margin-block: 1rem 0; }
+.navigation nav a {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -23,29 +23,29 @@
   font-weight: 550;
   overflow-wrap: anywhere;
 }
-.navigation-example nav a[aria-current] {
+.navigation nav a[aria-current] {
   background: var(--fl-semantic-active);
   color: var(--fl-semantic-on-active);
   font-weight: 750;
 }
-.navigation-example nav a:hover { text-decoration: underline; text-underline-offset: .2em; }
-.navigation-example nav a:focus-visible { outline: 3px solid var(--fl-semantic-focus); outline-offset: 2px; }
-.navigation-example .workspace .budget-sections {
+.navigation nav a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.navigation nav a:focus-visible { outline: 3px solid var(--fl-semantic-focus); outline-offset: 2px; }
+.navigation .workspace .budget-sections {
   margin-top: var(--fl-semantic-gap);
   border-bottom: 1px solid var(--fl-semantic-outline);
 }
-.navigation-example .budget-sections a {
+.navigation .budget-sections a {
   font-size: .9375rem;
   border-radius: 0;
   border-bottom: 3px solid transparent;
 }
-.navigation-example .budget-sections a[aria-current] { background: transparent; border-color: currentColor; }
-.navigation-example h1 { margin-block: 2rem 1rem; font-size: clamp(1.5rem, 3vw, 2rem); }
-.navigation-example main > p { color: var(--fl-semantic-outline); }
+.navigation .budget-sections a[aria-current] { background: transparent; border-color: currentColor; }
+.navigation h1 { margin-block: 2rem 1rem; font-size: clamp(1.5rem, 3vw, 2rem); }
+.navigation main > p { color: var(--fl-semantic-outline); }
 
 @media (max-width: 50rem) {
-  .navigation-example nav a { flex: 1 1 auto; padding-inline: .5rem; }
-  .navigation-example .workspace .budget-sections {
+  .navigation nav a { flex: 1 1 auto; padding-inline: .5rem; }
+  .navigation .workspace .budget-sections {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
