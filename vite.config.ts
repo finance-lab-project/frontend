@@ -29,7 +29,11 @@ function mockBudget(): Plugin {
 export default defineConfig(({mode}) => ({
   plugins:mode === 'mock' ? [mockBudget()] : [],
   server:mode === 'development' && process.env.BUDGET_API_ORIGIN ? {
-    proxy:Object.fromEntries(['/api','/login','/language','/months'].map(path => [path, process.env.BUDGET_API_ORIGIN!]))
+    proxy:Object.fromEntries([
+      '^/$', '/api', '/login', '/logout', '/language', '/months', '/years', '/settings', '/history',
+      '/investments', '/fire', '/profile', '/exchange-rates',
+      '/budget.css', '/favicon.svg', '/budget-app/assets/', '/vendor/', '^/[a-z-]+\\.js(?:\\?|$)'
+    ].map(path => [path, process.env.BUDGET_API_ORIGIN!]))
   } : undefined,
   build: mode === 'examples'
     ? {outDir:'dist-examples', rollupOptions:{input:{foundations:'foundations.html',settings:'settings.html'}}}

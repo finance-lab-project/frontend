@@ -1,7 +1,31 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {createServer as createBackend} from 'node:http';
 import {chromium} from 'playwright-core';
 import {createServer} from 'vite';
+
+test('the development proxy forwards server screens and their assets while Vite serves the monthly app', async t => {
+  const backend = createBackend((request, response) => response.end(request.url));
+  await new Promise(resolve => backend.listen(0, '127.0.0.1', resolve));
+  t.after(() => backend.close());
+  const previous = process.env.BUDGET_API_ORIGIN;
+  process.env.BUDGET_API_ORIGIN = 'http://127.0.0.1:' + backend.address().port;
+  t.after(() => {
+    if (previous === undefined) delete process.env.BUDGET_API_ORIGIN;
+    else process.env.BUDGET_API_ORIGIN = previous;
+  });
+  const server = await createServer({base:'/budget-app/', server:{host:'127.0.0.1',port:0}, logLevel:'error'});
+  await server.listen();
+  t.after(() => server.close());
+  const origin = 'http://127.0.0.1:' + server.httpServer.address().port;
+  for (const path of ['/', '/login', '/logout', '/investments', '/investments/2027-03', '/fire',
+    '/years/2027', '/settings', '/history', '/history/2027-02',
+    '/profile', '/exchange-rates', '/months/2027-03?edit=true', '/budget.css', '/money.js',
+    '/fire-projection.js', '/vendor/decimal-light-2.5.1.min.js', '/budget-app/assets/main-example.js']) {
+    assert.equal(await (await fetch(origin + path)).text(), path);
+  }
+  assert.match(await (await fetch(origin + '/budget-app/index.html')).text(), /src\/main\.tsx/);
+});
 
 async function openBudget(t) {
   const server = await createServer({
